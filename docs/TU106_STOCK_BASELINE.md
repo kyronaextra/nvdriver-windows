@@ -1,6 +1,6 @@
 # Stock Windows hardware baseline: RTX 2070 (TU106 / SM75)
 
-**Status: planned. No measurements yet.** This is the tracker worksheet for the
+**Status: partial baseline; owner-reported hardware confirmed, stock capture pending.** This is the tracker worksheet for the
 first RTX 2070 stock Windows capture, following upstream [issue #46](https://github.com/nvdriver/nvdriver-windows/issues/46)
 and [issue #47](https://github.com/nvdriver/nvdriver-windows/issues/47).
 The fork's GitHub issue creation is currently pending because Issues is disabled.
@@ -8,17 +8,21 @@ The fork's GitHub issue creation is currently pending because Issues is disabled
 Before we start messing with the driver, let's find out what the existing one actually does.
 I'm asking the GPU for receipts, not requesting its resignation.
 
-## GPU, PCI ID, VBIOS & VRAM
+## CPU, GPU, PCI ID, VBIOS & VRAM
 
 | Observation | Value |
 | --- | --- |
-| Target | GeForce RTX 2070, TU106, SM75 (nominal 8 GB GDDR6; not a measured value) |
+| CPU | Intel Core i7-10750H (owner-confirmed) |
+| CPU topology | 6 physical cores / 12 logical threads (owner-confirmed) |
+| GPU | NVIDIA GeForce RTX 2070, reported by owner from `nvidia-smi` |
+| VRAM capacity | 8 GB (owner-confirmed via `nvidia-smi`; raw output not yet attached) |
+| Target architecture | TU106 / SM75 (reference spec; exact PCI ID and runtime CC pending capture) |
 | Reference PCI ID | 10DE:1F02 (not the test laptop's confirmed ID) |
 | Actual PCI vendor:device | Pending |
 | PCI subsystem vendor:device and revision | Pending |
 | Segment:bus:device.function and location path | Pending |
 | Actual VBIOS version | Pending |
-| Reported framebuffer VRAM / BAR1 | Pending |
+| Raw framebuffer total (MiB) / BAR1 | Pending |
 | PCI configuration-space dump (range, method, timestamp, digest) | Pending |
 | Stock NVIDIA driver version, INF, provider | Pending |
 | Windows build / WDDM version | Pending |
@@ -26,6 +30,11 @@ I'm asking the GPU for receipts, not requesting its resignation.
 | PyTorch/CUDA build and inference correctness (optional) | Pending |
 | Test environment / laptop display routing | Pending |
 
+The owner confirmed the machine's CPU, GPU name and 8 GB VRAM on 2026-12-17.
+No raw `nvidia-smi` transcript or CPU inventory was supplied, so these are owner-reported
+facts, not an independently collected stock Windows trace [O] or test-driver silicon [H] result.
+CPU hosts Pi, Node.js, databases and orchestration; the RTX 2070 is the intended
+local inference device; RAM capacity and available memory remain unknown.
 Keep the nominal spec separate from an observed value. RTX 2070 candidates are
 1F02, 1F07, 1F10, 1F14, 1F50, and 1F54; do not report an RTX 2060 as a 2070.
 
@@ -34,7 +43,7 @@ Keep the nominal spec separate from an observed value. RTX 2070 candidates are
 Use the existing stock Windows install and NVIDIA-signed driver for inventory.
 No experimental driver, test-signing, Secure Boot changes, firmware flashing,
 PCI writes or resets. Do not install any third-party kernel utility on the daily
-driver to get a dump. No laptop Windows baseline has been observed as of this entry.
+driver to get a dump. Full stock Windows evidence has not been captured yet.
 
 ### 1. Capture stock identity and telemetry (read-only)
 
@@ -48,6 +57,10 @@ New-Item -ItemType Directory -Path $Out -Force | Out-Null
 Get-CimInstance Win32_OperatingSystem |
     Select-Object Caption, Version, BuildNumber |
     ConvertTo-Json | Set-Content "$Out\windows.json"
+
+Get-CimInstance Win32_Processor |
+    Select-Object Name, NumberOfCores, NumberOfLogicalProcessors |
+    ConvertTo-Json | Set-Content "$Out\cpu.json"
 
 $gpu = Get-PnpDevice -PresentOnly -Class Display |
     Where-Object InstanceId -Like 'PCI\VEN_10DE*'
@@ -81,7 +94,7 @@ Hardware Ids. Do not export all system device information publicly.
 
 The optional existing inference probe requires a compatible CUDA-enabled PyTorch.
 Explicitly select the correct CUDA ordinal, not necessarily the nvidia-smi index.
-Run stock only and stop on timeout or failure. See [TURING_INFERENCE.md](TURING_INFERENCE.md).
+Run stock only and stop on timeout or failure. See [TURING_INFERENCE.md](TURING_INFERENCE.md) and the [SGLang preflight](TURING_SGLANG.md).
 A GPU discovery result is not an inference pass.
 
 ### 2. PCI configuration-space capture (separate gate)
@@ -113,6 +126,7 @@ driver binaries, firmware, VBIOS images or debug dumps to Git.
 
 ## Milestones reached
 
+- [x] Owner-reported CPU and GPU model / nominal VRAM recorded (not raw capture)
 - [ ] Stock PCI identity and VRAM/VBIOS inventory
 - [ ] Stock PCI configuration-space capture
 - [ ] Stock Windows driver and WDDM record

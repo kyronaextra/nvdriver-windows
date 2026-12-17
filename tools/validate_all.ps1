@@ -37,6 +37,8 @@ try {
         python (Join-Path $RepoRoot "tools\test_compare_dxgkrnl.py")
         if ($LASTEXITCODE -ne 0) { return }
         python (Join-Path $RepoRoot "tools\test_turing_inference_probe.py")
+        if ($LASTEXITCODE -ne 0) { return }
+        python (Join-Path $RepoRoot "tools\test_turing_sglang_preflight.py")
     }
 
     Invoke-Step "5/6 build pure-Rust WDDM .sys (kernel-wddm)" {

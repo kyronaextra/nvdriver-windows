@@ -37,6 +37,7 @@ See [TU106 port notes](TU106_PORT_NOTES.md) for scope and remaining boot blocker
 | CUDA discovery | Not verified on RTX 2070 under this driver |
 | FP32 / FP16 compute | Probe available; hardware execution not verified |
 | Local model inference | Not verified |
+| SGLang SM75 | Per-operation FP16 preflight available; not run on owner hardware |
 | Laptop power/thermal/display routing | Not verified |
 | Full Windows 6/6 validation gate | Pending; required before any test-driver load |
 
@@ -98,6 +99,7 @@ Unit tests without GPU:
 
 ~~~powershell
 python tools\test_turing_inference_probe.py
+python tools\test_turing_sglang_preflight.py
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\validate_all.ps1
 ~~~
 
@@ -123,6 +125,9 @@ passthrough, use a dedicated lab system instead; do not gamble with the daily dr
   the underlying contract instead of patching around symptoms.
 
 ## Milestone 2: actual local inference
+
+For the owner’s i7-10750H / 8 GB RTX 2070 machine, prioritize the [SGLang compatibility preflight](TURING_SGLANG.md) on the stock driver, using the actual inference environment (WSL or Linux if applicable). This separates CUDA, PyTorch attention and bundled kernel failures from WDDM issues. A successful stock run cannot validate the experimental miniport.
+
 
 Only after the correctness probe passes:
 
