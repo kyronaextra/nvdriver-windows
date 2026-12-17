@@ -50,6 +50,8 @@ user-mode libraries and signed firmware. Neither is bundled by this fork.
 
 ## Milestone 0: establish a stock-driver baseline
 
+Track the exact stock Windows capture in the [TU106 baseline worksheet](TU106_STOCK_BASELINE.md), including the raw PCI config-space dump as a separate gate.
+
 Use native Windows Python and an already-working stock NVIDIA driver.
 Do not replace your display driver, disable Secure Boot, or install anything for this step.
 
