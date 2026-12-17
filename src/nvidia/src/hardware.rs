@@ -255,6 +255,24 @@ pub const PRODUCTS: &[Product] = &[
         Route::BothGsp,
     ),
     p(
+        0x1f07,
+        "NVIDIA GeForce RTX 2070",
+        ArchFamily::Turing,
+        Route::BothGsp,
+    ),
+    p(
+        0x1f10,
+        "NVIDIA GeForce RTX 2070",
+        ArchFamily::Turing,
+        Route::BothGsp,
+    ),
+    p(
+        0x1f14,
+        "NVIDIA GeForce RTX 2070",
+        ArchFamily::Turing,
+        Route::BothGsp,
+    ),
+    p(
         0x1f08,
         "NVIDIA GeForce RTX 2060",
         ArchFamily::Turing,
@@ -619,6 +637,23 @@ pub fn pci_admitted(class: u8, subclass: u8, vendor: u16, device: u16) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn admits_rtx_2070_pci_ids_with_turing_route() {
+        // NVIDIA's supported-GPU list confirms these four IDs; subsystem IDs
+        // distinguish some mobile / Max-Q variants.
+        for dev in [0x1f02, 0x1f07, 0x1f10, 0x1f14] {
+            let product = admit_pci_device(NVIDIA_PCI_VENDOR_ID, dev)
+                .expect("RTX 2070 device ID must be admitted");
+            assert_eq!(product.name, "NVIDIA GeForce RTX 2070");
+            assert_eq!(product.family, ArchFamily::Turing);
+            assert_eq!(product.route, Route::BothGsp);
+            assert!(pci_admitted(0x03, 0x00, NVIDIA_PCI_VENDOR_ID, dev));
+            assert!(pci_admitted(0x03, 0x02, NVIDIA_PCI_VENDOR_ID, dev));
+            assert!(!pci_admitted(0x04, 0x00, NVIDIA_PCI_VENDOR_ID, dev));
+            assert!(admit_pci_device(0x1002, dev).is_none());
+        }
+    }
 
     #[test]
     fn admits_rtx_5090_and_rejects_non_nvidia() {
