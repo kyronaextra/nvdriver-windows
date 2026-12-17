@@ -1,4 +1,4 @@
-# nvdriver-windows — The Official Unofficial NVIDIA Windows Driver
+# nvdriver-windows — The Official Unofficial NVIDIA Windows Driver tuned for RTX 2070 and CUDA 
 
 <p align="center">
   <a href="https://github.com/nvdriver/nvdriver-windows/releases/download/v0.2.0/nvdriver-windows-v0.2.0-win64.msi">
