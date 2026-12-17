@@ -32,6 +32,29 @@ class TuringInferenceProbeTests(unittest.TestCase):
                 )), 1)
         self.assertEqual(len(re.findall(r'^NV_RTX2070_DESC\s*=', inf, re.MULTILINE)), 1)
 
+    def test_tu106_rtx2060_siblings_match_package(self):
+        root = Path(__file__).resolve().parents[1]
+        rust = (root / "src/nvidia/src/hardware.rs").read_text(encoding="utf-8")
+        inf = (root / "packaging/inf/nvdriver_wddm.inf").read_text(encoding="utf-8")
+        for ids, model, label in (
+            (("1F03", "1F08", "1F11", "1F12", "1F15", "1F51", "1F55"),
+             "NVIDIA GeForce RTX 2060", "NV_RTX2060_DESC"),
+            (("1F06", "1F42", "1F47"),
+             "NVIDIA GeForce RTX 2060 SUPER", "NV_RTX2060SUPER_DESC"),
+        ):
+            for device_id in ids:
+                with self.subTest(device_id=device_id):
+                    self.assertEqual(len(re.findall(
+                        rf'p\(\s*0x{device_id.lower()},\s*"{model}",\s*'
+                        r'ArchFamily::Turing,\s*Route::BothGsp,\s*\)', rust
+                    )), 1)
+                    self.assertEqual(len(re.findall(
+                        rf'^%{label}%\s*=\s*NvDriver_WDDM_Install, '
+                        rf'PCI\\VEN_10DE&DEV_{device_id}$', inf, re.MULTILINE
+                    )), 1)
+                    self.assertNotIn(device_id, RTX2070_IDS)
+            self.assertEqual(len(re.findall(rf'^{label}\s*=', inf, re.MULTILINE)), 1)
+
     def test_wrong_vendor_and_malformed(self):
         for value in ("0x1F101002", "1F10", "", "0x10DE1F10"):
             with self.subTest(value=value), self.assertRaises(ValueError):

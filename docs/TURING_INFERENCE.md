@@ -17,9 +17,16 @@ lists the device IDs below; their architecture/compute-capability table is
 - 10DE:1F07
 - 10DE:1F10
 - 10DE:1F14
+- 10DE:1F50
+- 10DE:1F54
 
 Some mobile Max-Q models share device IDs with other 2070 variants. Obtain the actual
 subsystem ID before claiming support for any particular laptop.
+
+The RTX 2070 ID list and TU106 sibling admission table were cross-checked against
+[upstream Linux generated hardware inventory](https://github.com/nvdriver/nvdriver/blob/297b1eeaac9d2ad39a59b4c6315a3a4c2221cfd9/src/nvidia/src/hardware/generated.rs) and
+[pciutils v3.8.0](https://kernel.googlesource.com/pub/scm/utils/pciutils/pciutils/+/refs/tags/v3.8.0/pci.ids).
+See [TU106 port notes](TU106_PORT_NOTES.md) for scope and remaining boot blockers.
 
 ## Current evidence ledger
 

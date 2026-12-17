@@ -18,7 +18,7 @@ import sys
 import time
 from pathlib import Path
 
-RTX2070_IDS = frozenset({"1F02", "1F07", "1F10", "1F14"})
+RTX2070_IDS = frozenset({"1F02", "1F07", "1F10", "1F14", "1F50", "1F54"})
 FIELDS = ("index", "name", "pci.bus_id", "pci.device_id", "driver_version", "memory.total")
 
 
